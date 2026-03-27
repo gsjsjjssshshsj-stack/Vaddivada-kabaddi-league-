@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Vaddivada Kabaddi League</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#0f172a;
+color:white;
+}
+
+header{
+background:#ef4444;
+padding:15px;
+text-align:center;
+}
+
+nav button{
+margin:5px;
+padding:10px 15px;
+border:none;
+background:#020617;
+color:white;
+cursor:pointer;
+}
+
+section{
+display:none;
+padding:20px;
+}
+
+.active{
+display:block;
+}
+
+.card{
+background:#1e293b;
+padding:15px;
+margin:10px 0;
+border-radius:8px;
+}
+
+.scoreboard{
+display:flex;
+justify-content:space-around;
+margin-top:20px;
+}
+
+.team{
+background:#1e293b;
+padding:20px;
+border-radius:10px;
+text-align:center;
+}
+
+button{
+margin-top:5px;
+}
+
+iframe{
+border-radius:10px;
+margin-top:15px;
+}
+
+.timer{
+background:#1e293b;
+padding:15px;
+border-radius:10px;
+margin-bottom:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>🏆 Vaddivada Kabaddi League</h1>
+
+<nav>
+
+<button onclick="show('home')">Home</button>
+<button onclick="show('register')">Register</button>
+<button onclick="show('teams')">Teams</button>
+<button onclick="show('live')">Live Score</button>
+<button onclick="show('admin')">Admin</button>
+
+</nav>
+
+</header>
+
+<!-- HOME -->
+
+<section id="home" class="active">
+
+<h2>Welcome to Vaddivada Kabaddi League</h2>
+
+<p>Register your team and compete in the biggest Kabaddi tournament.</p>
+
+<h3>📍 Tournament Location</h3>
+
+<iframe width="100%" height="300"
+src="https://www.google.com/maps?q=12.9716,77.5946&output=embed">
+</iframe>
+
+<h3>🎥 Last Tournament Video</h3>
+
+<iframe width="100%" height="300"
+src="https://www.youtube.com/embed/ZyrD1GCoZzM"
+allowfullscreen>
+</iframe>
+
+</section>
+
+<!-- REGISTER -->
+
+<section id="register">
+
+<h2>Team Registration</h2>
+
+<div class="timer">
+Registration Ends In: <span id="countdown"></span>
+</div>
+
+<form onsubmit="registerTeam(event)">
+
+<input placeholder="Team Name" id="teamName" required><br><br>
+
+<input placeholder="Captain Name" id="captain" required><br><br>
+
+<input placeholder="Phone Number" id="phone" required><br><br>
+
+<button type="submit">Register</button>
+
+</form>
+
+</section>
+
+<!-- TEAMS -->
+
+<section id="teams">
+
+<h2>Registered Teams</h2>
+
+<div id="teamList"></div>
+
+<button onclick="downloadExcel()">Download Excel</button>
+
+</section>
+
+<!-- LIVE SCORE -->
+
+<section id="live">
+
+<h2>Live Match</h2>
+
+<p>Match Date: <span id="matchDate">10 April 2026</span></p>
+
+<p>Draw Date: <span id="drawDate">5 April 2026</span></p>
+
+<div class="scoreboard">
+
+<div class="team">
+
+<h3 id="teamA">Team A</h3>
+
+<p>Score: <span id="scoreA">0</span></p>
+
+<p>Bonus: <span id="bonusA">0</span></p>
+
+</div>
+
+<div class="team">
+
+<h3 id="teamB">Team B</h3>
+
+<p>Score: <span id="scoreB">0</span></p>
+
+<p>Bonus: <span id="bonusB">0</span></p>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- ADMIN -->
+
+<section id="admin">
+
+<h2>Admin Login</h2>
+
+<input id="adminPass" placeholder="Enter Password">
+
+<button onclick="adminLogin()">Login</button>
+
+<div id="adminPanel" style="display:none">
+
+<h3>Score Control</h3>
+
+<button onclick="addScore('A')">Team A +1</button>
+<button onclick="addScore('B')">Team B +1</button>
+
+<button onclick="addBonus('A')">Team A Bonus</button>
+<button onclick="addBonus('B')">Team B Bonus</button>
+
+</div>
+
+</section>
+
+<script>
+
+function show(id){
+
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"))
+
+document.getElementById(id).classList.add("active")
+
+}
+
+let teams = JSON.parse(localStorage.getItem("teams")) || []
+
+function registerTeam(e){
+
+e.preventDefault()
+
+let name=document.getElementById("teamName").value
+
+let captain=document.getElementById("captain").value
+
+let phone=document.getElementById("phone").value
+
+teams.push({name,captain,phone})
+
+localStorage.setItem("teams",JSON.stringify(teams))
+
+alert("Team Registered")
+
+loadTeams()
+
+}
+
+function loadTeams(){
+
+let list=document.getElementById("teamList")
+
+list.innerHTML=""
+
+teams.forEach(t=>{
+
+list.innerHTML+=`<div class="card">
+
+<b>${t.name}</b><br>
+
+Captain: ${t.captain}<br>
+
+Phone: ${t.phone}
+
+</div>`
+
+})
+
+}
+
+loadTeams()
+
+function downloadExcel(){
+
+let csv="Team,Captain,Phone\n"
+
+teams.forEach(t=>{
+
+csv+=`${t.name},${t.captain},${t.phone}\n`
+
+})
+
+let blob=new Blob([csv])
+
+let link=document.createElement("a")
+
+link.href=URL.createObjectURL(blob)
+
+link.download="teams.csv"
+
+link.click()
+
+}
+
+let scoreA=0
+
+let scoreB=0
+
+let bonusA=0
+
+let bonusB=0
+
+function addScore(t){
+
+if(t==="A"){
+
+scoreA++
+
+document.getElementById("scoreA").innerText=scoreA
+
+}
+
+if(t==="B"){
+
+scoreB++
+
+document.getElementById("scoreB").innerText=scoreB
+
+}
+
+}
+
+function addBonus(t){
+
+if(t==="A"){
+
+bonusA++
+
+document.getElementById("bonusA").innerText=bonusA
+
+}
+
+if(t==="B"){
+
+bonusB++
+
+document.getElementById("bonusB").innerText=bonusB
+
+}
+
+}
+
+function adminLogin(){
+
+let pass=document.getElementById("adminPass").value
+
+if(pass==="admin123"){
+
+document.getElementById("adminPanel").style.display="block"
+
+}
+
+else{
+
+alert("Wrong Password")
+
+}
+
+}
+
+let deadline=new Date("April 5 2026 23:59:59").getTime()
+
+setInterval(function(){
+
+let now=new Date().getTime()
+
+let diff=deadline-now
+
+let d=Math.floor(diff/(1000*60*60*24))
+
+let h=Math.floor((diff%(1000*60*60*24))/(1000*60*60))
+
+let m=Math.floor((diff%(1000*60*60))/(1000*60))
+
+let s=Math.floor((diff%(1000*60))/1000)
+
+document.getElementById("countdown").innerText=
+d+"d "+h+"h "+m+"m "+s+"s"
+
+},1000)
+
+</script>
+
+</body>
+
+</html>
