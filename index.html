@@ -8,7 +8,7 @@
 body{
 font-family:Arial;
 margin:0;
-background:#f4f4f4;
+background:#f5f5f5;
 text-align:center;
 }
 
@@ -29,7 +29,6 @@ display:flex;
 justify-content:center;
 gap:80px;
 font-size:40px;
-margin-top:10px;
 }
 
 section{
@@ -61,19 +60,29 @@ padding:20px;
 margin:20px;
 }
 
-.adminScore{
-font-size:25px;
-margin:10px;
+.teamList{
+text-align:left;
+max-width:400px;
+margin:auto;
+}
+
+.paymentBox{
+background:#eee;
+padding:20px;
+border-radius:10px;
+display:none;
 }
 
 </style>
 </head>
+
 
 <body>
 
 <header>
 <h1>Vaddivada Kabaddi League</h1>
 </header>
+
 
 <!-- LIVE SCORE -->
 
@@ -97,14 +106,6 @@ margin:10px;
 
 </div>
 
-<!-- REGISTRATION TIMER -->
-
-<section>
-
-<h2>Registration Closing In</h2>
-<h1 id="timer"></h1>
-
-</section>
 
 <!-- TEAM REGISTRATION -->
 
@@ -120,7 +121,7 @@ margin:10px;
 
 <br><br>
 
-<button type="submit">Register</button>
+<button type="button" onclick="startPayment()">Pay ₹500 & Register</button>
 
 </form>
 
@@ -128,17 +129,48 @@ margin:10px;
 
 </section>
 
+
+<!-- FAKE PAYMENT GATEWAY -->
+
+<section class="paymentBox" id="paymentBox">
+
+<h2>Payment Gateway</h2>
+
+<p>Registration Fee: ₹500</p>
+
+<p>Select Payment Method</p>
+
+<button onclick="completePayment()">UPI</button>
+<button onclick="completePayment()">Card</button>
+<button onclick="completePayment()">Net Banking</button>
+
+</section>
+
+
+
+<!-- REGISTERED TEAMS -->
+
+<section>
+
+<h2>Registered Teams</h2>
+
+<div class="teamList" id="teamList"></div>
+
+</section>
+
+
+
 <!-- MATCH SCHEDULE -->
 
 <section>
 
-<h2>Tournament Match Schedule</h2>
-
-<p>Schedule will appear after registration closes</p>
+<h2>Tournament Schedule</h2>
 
 <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Knockout_Tournament_Bracket.svg/800px-Knockout_Tournament_Bracket.svg.png" width="100%">
 
 </section>
+
+
 
 <!-- LOCATION -->
 
@@ -153,11 +185,13 @@ width="100%" height="300">
 
 </section>
 
+
+
 <!-- YOUTUBE VIDEO -->
 
 <section>
 
-<h2>Last Tournament Video</h2>
+<h2>Last Tournament Live</h2>
 
 <iframe width="100%" height="400"
 src="https://www.youtube.com/embed/ZyrD1GCoZzM"
@@ -166,129 +200,165 @@ allowfullscreen>
 
 </section>
 
+
+
 <!-- ADMIN LOGIN -->
 
 <button onclick="adminLogin()">Admin Login</button>
+
+
 
 <!-- ADMIN PANEL -->
 
 <div id="adminPanel">
 
-<h2>Admin Score Control</h2>
+<h2>Admin Panel</h2>
+
+<h3>Update Team Names</h3>
 
 <input id="teamAname" placeholder="Team A Name">
 <input id="teamBname" placeholder="Team B Name">
 
-<br><br>
+<button onclick="saveTeams()">Save Team Names</button>
 
-<div class="adminScore">
+<hr>
 
-<h3>Team A Score</h3>
+<h3>Score Control</h3>
 
-<button onclick="changeScore('A',1)">+</button>
+<button onclick="changeScore('A',1)">Team A +</button>
+<button onclick="changeScore('A',-1)">Team A -</button>
 
-<span id="adminScoreA">0</span>
+<br>
 
-<button onclick="changeScore('A',-1)">-</button>
-
-</div>
-
-<div class="adminScore">
-
-<h3>Team B Score</h3>
-
-<button onclick="changeScore('B',1)">+</button>
-
-<span id="adminScoreB">0</span>
-
-<button onclick="changeScore('B',-1)">-</button>
+<button onclick="changeScore('B',1)">Team B +</button>
+<button onclick="changeScore('B',-1)">Team B -</button>
 
 </div>
 
-</div>
+
 
 <script>
 
-/* TIMER */
+/* PAYMENT */
 
-var deadline = new Date("Jun 30, 2026 23:59:59").getTime();
+function startPayment(){
 
-setInterval(function(){
+document.getElementById("paymentBox").style.display="block"
 
-var now = new Date().getTime();
+}
 
-var t = deadline - now;
+function completePayment(){
 
-var d=Math.floor(t/(1000*60*60*24));
-var h=Math.floor((t%(1000*60*60*24))/(1000*60*60));
-var m=Math.floor((t%(1000*60*60))/(1000*60));
-var s=Math.floor((t%(1000*60))/1000);
+registerTeam()
 
-document.getElementById("timer").innerHTML =
-d+"d "+h+"h "+m+"m "+s+"s";
+alert("Payment Successful")
 
-},1000);
+document.getElementById("paymentBox").style.display="none"
+
+}
 
 
-/* TEAM REGISTRATION */
+/* REGISTRATION */
 
-document.getElementById("form").addEventListener("submit",function(e){
+function registerTeam(){
 
-e.preventDefault();
+var team=document.getElementById("team").value
+var captain=document.getElementById("captain").value
+var phone=document.getElementById("phone").value
 
-var team=document.getElementById("team").value;
-var captain=document.getElementById("captain").value;
-var phone=document.getElementById("phone").value;
+var teams=JSON.parse(localStorage.getItem("teams"))||[]
 
-var teams=JSON.parse(localStorage.getItem("teams"))||[];
+teams.push({team,captain,phone})
 
-teams.push({team,captain,phone});
+localStorage.setItem("teams",JSON.stringify(teams))
 
-localStorage.setItem("teams",JSON.stringify(teams));
+document.getElementById("msg").innerHTML="Team Registered Successfully"
 
-document.getElementById("msg").innerHTML="Team Registered Successfully";
+document.getElementById("form").reset()
 
-this.reset();
+loadTeams()
 
-});
+}
+
+
+
+/* LOAD TEAMS */
+
+function loadTeams(){
+
+var teams=JSON.parse(localStorage.getItem("teams"))||[]
+
+var html=""
+
+teams.forEach(function(t){
+
+html+="<p>"+t.team+" (Captain: "+t.captain+")</p>"
+
+})
+
+document.getElementById("teamList").innerHTML=html
+
+}
+
 
 
 /* ADMIN LOGIN */
 
 function adminLogin(){
 
-var pass=prompt("Enter Admin Password");
+var pass=prompt("Enter Admin Password")
 
 if(pass=="kabaddi123"){
 
-document.getElementById("adminPanel").style.display="block";
+document.getElementById("adminPanel").style.display="block"
 
 }else{
 
-alert("Wrong Password");
+alert("Wrong Password")
 
 }
 
 }
+
+
+
+/* SAVE TEAM NAMES */
+
+function saveTeams(){
+
+var teamA=document.getElementById("teamAname").value
+var teamB=document.getElementById("teamBname").value
+
+localStorage.setItem("teamA",teamA)
+localStorage.setItem("teamB",teamB)
+
+updateDisplay()
+
+}
+
 
 
 /* SCORE CONTROL */
 
-var scoreA=parseInt(localStorage.getItem("scoreA"))||0;
-var scoreB=parseInt(localStorage.getItem("scoreB"))||0;
+var scoreA=parseInt(localStorage.getItem("scoreA"))||0
+var scoreB=parseInt(localStorage.getItem("scoreB"))||0
 
 function changeScore(team,value){
 
 if(team=="A"){
+
 scoreA+=value
 if(scoreA<0)scoreA=0
 localStorage.setItem("scoreA",scoreA)
+
 }
 
 if(team=="B"){
+
 scoreB+=value
 if(scoreB<0)scoreB=0
 localStorage.setItem("scoreB",scoreB)
+
 }
 
 updateDisplay()
@@ -296,15 +366,13 @@ updateDisplay()
 }
 
 
-/* LOAD DATA */
+
+/* DISPLAY */
 
 function updateDisplay(){
 
 document.getElementById("scoreA").innerText=scoreA
 document.getElementById("scoreB").innerText=scoreB
-
-document.getElementById("adminScoreA").innerText=scoreA
-document.getElementById("adminScoreB").innerText=scoreB
 
 document.getElementById("teamA").innerText=localStorage.getItem("teamA")||"Team A"
 document.getElementById("teamB").innerText=localStorage.getItem("teamB")||"Team B"
@@ -312,6 +380,8 @@ document.getElementById("teamB").innerText=localStorage.getItem("teamB")||"Team 
 }
 
 updateDisplay()
+
+loadTeams()
 
 </script>
 
