@@ -1,387 +1,335 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Vaddivada Kabaddi League</title>
+<meta charset="UTF-8">
+<title>Kabaddi Live Score</title>
 
 <style>
 
 body{
 font-family:Arial;
-margin:0;
-background:#f5f5f5;
+background:#111;
+color:white;
 text-align:center;
 }
 
-header{
-background:#8B0000;
-color:white;
-padding:20px;
+/* overlay */
+
+#overlay{
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+height:120px;
+background:black;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:10px;
+box-sizing:border-box;
 }
 
-.scoreboard{
-background:black;
-color:white;
-padding:20px;
+.team{
+display:flex;
+align-items:center;
+font-size:30px;
+}
+
+.team img{
+width:60px;
+height:60px;
+margin:10px;
 }
 
 .score{
-display:flex;
-justify-content:center;
-gap:80px;
 font-size:40px;
+font-weight:bold;
+margin:10px;
 }
 
-section{
-background:white;
-margin:20px;
+#center{
+font-size:20px;
+}
+
+/* admin */
+
+#admin{
+margin-top:20px;
 padding:20px;
-border-radius:10px;
+background:#222;
 }
 
 button{
-background:#b30000;
-color:white;
-border:none;
-padding:10px 15px;
-margin:5px;
-border-radius:5px;
-cursor:pointer;
-}
-
-input{
 padding:10px;
 margin:5px;
+font-size:16px;
 }
 
-#adminPanel{
-display:none;
-background:#eee;
-padding:20px;
-margin:20px;
+.player{
+width:25px;
+height:25px;
+border-radius:50%;
+display:inline-block;
+margin:3px;
+background:green;
 }
 
-.teamList{
-text-align:left;
-max-width:400px;
-margin:auto;
-}
-
-.paymentBox{
-background:#eee;
-padding:20px;
-border-radius:10px;
-display:none;
+.out{
+background:red;
 }
 
 </style>
 </head>
 
-
 <body>
 
-<header>
-<h1>Vaddivada Kabaddi League</h1>
-</header>
+<h2>Kabaddi Live Score System</h2>
 
+<div id="overlay">
 
-<!-- LIVE SCORE -->
-
-<div class="scoreboard">
-
-<h2>Live Match Score</h2>
-
-<div class="score">
-
-<div>
-<h3 id="teamA">Team A</h3>
-<span id="scoreA">0</span>
+<div class="team">
+<img id="logoA">
+<span id="teamA">Team A</span>
+<span class="score" id="scoreA">0</span>
 </div>
 
-<div>
-<h3 id="teamB">Team B</h3>
-<span id="scoreB">0</span>
-</div>
+<div id="center">
+
+<div>Raid Timer: <span id="raidTimer">30</span></div>
+<div>Match Time: <span id="matchTimer">20:00</span></div>
+<div id="bonus">Bonus OFF</div>
+<div id="dodie">Do or Die OFF</div>
 
 </div>
 
+<div class="team">
+<span class="score" id="scoreB">0</span>
+<span id="teamB">Team B</span>
+<img id="logoB">
 </div>
 
+</div>
 
-<!-- TEAM REGISTRATION -->
+<div id="admin">
 
-<section>
+<h3>Admin Panel</h3>
 
-<h2>Team Registration</h2>
+Team A Name  
+<input id="teamAinput">
+<br>
 
-<form id="form">
-
-<input id="team" placeholder="Team Name" required>
-<input id="captain" placeholder="Captain Name" required>
-<input id="phone" placeholder="Phone Number" required>
+Team B Name  
+<input id="teamBinput">
 
 <br><br>
 
-<button type="button" onclick="startPayment()">Pay ₹500 & Register</button>
+Team A Logo URL  
+<input id="logoAinput">
 
-</form>
+<br>
 
-<p id="msg"></p>
+Team B Logo URL  
+<input id="logoBinput">
 
-</section>
+<br><br>
 
-
-<!-- FAKE PAYMENT GATEWAY -->
-
-<section class="paymentBox" id="paymentBox">
-
-<h2>Payment Gateway</h2>
-
-<p>Registration Fee: ₹500</p>
-
-<p>Select Payment Method</p>
-
-<button onclick="completePayment()">UPI</button>
-<button onclick="completePayment()">Card</button>
-<button onclick="completePayment()">Net Banking</button>
-
-</section>
-
-
-
-<!-- REGISTERED TEAMS -->
-
-<section>
-
-<h2>Registered Teams</h2>
-
-<div class="teamList" id="teamList"></div>
-
-</section>
-
-
-
-<!-- MATCH SCHEDULE -->
-
-<section>
-
-<h2>Tournament Schedule</h2>
-
-<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Knockout_Tournament_Bracket.svg/800px-Knockout_Tournament_Bracket.svg.png" width="100%">
-
-</section>
-
-
-
-<!-- LOCATION -->
-
-<section>
-
-<h2>Tournament Location</h2>
-
-<iframe 
-src="https://maps.google.com/maps?q=vaddivada&t=&z=13&ie=UTF8&iwloc=&output=embed"
-width="100%" height="300">
-</iframe>
-
-</section>
-
-
-
-<!-- YOUTUBE VIDEO -->
-
-<section>
-
-<h2>Last Tournament Live</h2>
-
-<iframe width="100%" height="400"
-src="https://www.youtube.com/embed/ZyrD1GCoZzM"
-allowfullscreen>
-</iframe>
-
-</section>
-
-
-
-<!-- ADMIN LOGIN -->
-
-<button onclick="adminLogin()">Admin Login</button>
-
-
-
-<!-- ADMIN PANEL -->
-
-<div id="adminPanel">
-
-<h2>Admin Panel</h2>
-
-<h3>Update Team Names</h3>
-
-<input id="teamAname" placeholder="Team A Name">
-<input id="teamBname" placeholder="Team B Name">
-
-<button onclick="saveTeams()">Save Team Names</button>
+<button onclick="saveTeams()">Save Teams</button>
 
 <hr>
 
 <h3>Score Control</h3>
 
-<button onclick="changeScore('A',1)">Team A +</button>
-<button onclick="changeScore('A',-1)">Team A -</button>
+Team A  
+<button onclick="changeScore('A',1)">+</button>
+<button onclick="changeScore('A',-1)">-</button>
 
 <br>
 
-<button onclick="changeScore('B',1)">Team B +</button>
-<button onclick="changeScore('B',-1)">Team B -</button>
+Team B  
+<button onclick="changeScore('B',1)">+</button>
+<button onclick="changeScore('B',-1)">-</button>
+
+<hr>
+
+<h3>Bonus</h3>
+
+<button onclick="toggleBonus()">Toggle Bonus</button>
+
+<h3>Do or Die</h3>
+
+<button onclick="toggleDodie()">Toggle Do or Die</button>
+
+<hr>
+
+<h3>Raid Timer</h3>
+
+<button onclick="startRaid()">Start</button>
+<button onclick="resetRaid()">Reset</button>
+
+<h3>Match Timer</h3>
+
+<button onclick="startMatch()">Start</button>
+<button onclick="resetMatch()">Reset</button>
+
+<hr>
+
+<h3>Players Out</h3>
+
+Team A:
+<div id="playersA"></div>
+
+Team B:
+<div id="playersB"></div>
 
 </div>
 
-
-
 <script>
 
-/* PAYMENT */
+let data=JSON.parse(localStorage.getItem("kabaddi"))||{
+teamA:"Team A",
+teamB:"Team B",
+scoreA:0,
+scoreB:0,
+bonus:false,
+dodie:false,
+raid:30,
+match:1200,
+playersA:[false,false,false,false,false,false,false],
+playersB:[false,false,false,false,false,false,false],
+logoA:"",
+logoB:""
+};
 
-function startPayment(){
-
-document.getElementById("paymentBox").style.display="block"
-
+function save(){
+localStorage.setItem("kabaddi",JSON.stringify(data));
+update();
 }
 
-function completePayment(){
+function update(){
 
-registerTeam()
+document.getElementById("teamA").innerText=data.teamA;
+document.getElementById("teamB").innerText=data.teamB;
 
-alert("Payment Successful")
+document.getElementById("scoreA").innerText=data.scoreA;
+document.getElementById("scoreB").innerText=data.scoreB;
 
-document.getElementById("paymentBox").style.display="none"
+document.getElementById("bonus").innerText=data.bonus?"Bonus ON":"Bonus OFF";
+document.getElementById("dodie").innerText=data.dodie?"Do or Die ON":"Do or Die OFF";
 
-}
+document.getElementById("logoA").src=data.logoA;
+document.getElementById("logoB").src=data.logoB;
 
+document.getElementById("raidTimer").innerText=data.raid;
 
-/* REGISTRATION */
+let m=Math.floor(data.match/60);
+let s=data.match%60;
 
-function registerTeam(){
+document.getElementById("matchTimer").innerText=
+m+":"+(s<10?"0"+s:s);
 
-var team=document.getElementById("team").value
-var captain=document.getElementById("captain").value
-var phone=document.getElementById("phone").value
-
-var teams=JSON.parse(localStorage.getItem("teams"))||[]
-
-teams.push({team,captain,phone})
-
-localStorage.setItem("teams",JSON.stringify(teams))
-
-document.getElementById("msg").innerHTML="Team Registered Successfully"
-
-document.getElementById("form").reset()
-
-loadTeams()
+renderPlayers();
 
 }
-
-
-
-/* LOAD TEAMS */
-
-function loadTeams(){
-
-var teams=JSON.parse(localStorage.getItem("teams"))||[]
-
-var html=""
-
-teams.forEach(function(t){
-
-html+="<p>"+t.team+" (Captain: "+t.captain+")</p>"
-
-})
-
-document.getElementById("teamList").innerHTML=html
-
-}
-
-
-
-/* ADMIN LOGIN */
-
-function adminLogin(){
-
-var pass=prompt("Enter Admin Password")
-
-if(pass=="kabaddi123"){
-
-document.getElementById("adminPanel").style.display="block"
-
-}else{
-
-alert("Wrong Password")
-
-}
-
-}
-
-
-
-/* SAVE TEAM NAMES */
 
 function saveTeams(){
 
-var teamA=document.getElementById("teamAname").value
-var teamB=document.getElementById("teamBname").value
+data.teamA=document.getElementById("teamAinput").value;
+data.teamB=document.getElementById("teamBinput").value;
 
-localStorage.setItem("teamA",teamA)
-localStorage.setItem("teamB",teamB)
+data.logoA=document.getElementById("logoAinput").value;
+data.logoB=document.getElementById("logoBinput").value;
 
-updateDisplay()
-
-}
-
-
-
-/* SCORE CONTROL */
-
-var scoreA=parseInt(localStorage.getItem("scoreA"))||0
-var scoreB=parseInt(localStorage.getItem("scoreB"))||0
-
-function changeScore(team,value){
-
-if(team=="A"){
-
-scoreA+=value
-if(scoreA<0)scoreA=0
-localStorage.setItem("scoreA",scoreA)
+save();
 
 }
 
-if(team=="B"){
+function changeScore(team,val){
 
-scoreB+=value
-if(scoreB<0)scoreB=0
-localStorage.setItem("scoreB",scoreB)
+if(team==="A") data.scoreA+=val;
+if(team==="B") data.scoreB+=val;
 
-}
+if(data.scoreA<0) data.scoreA=0;
+if(data.scoreB<0) data.scoreB=0;
 
-updateDisplay()
-
-}
-
-
-
-/* DISPLAY */
-
-function updateDisplay(){
-
-document.getElementById("scoreA").innerText=scoreA
-document.getElementById("scoreB").innerText=scoreB
-
-document.getElementById("teamA").innerText=localStorage.getItem("teamA")||"Team A"
-document.getElementById("teamB").innerText=localStorage.getItem("teamB")||"Team B"
+save();
 
 }
 
-updateDisplay()
+function toggleBonus(){
 
-loadTeams()
+data.bonus=!data.bonus;
+save();
+
+}
+
+function toggleDodie(){
+
+data.dodie=!data.dodie;
+save();
+
+}
+
+function startRaid(){
+
+raidInterval=setInterval(()=>{
+if(data.raid>0){
+data.raid--;
+save();
+}
+},1000);
+
+}
+
+function resetRaid(){
+
+data.raid=30;
+save();
+
+}
+
+function startMatch(){
+
+matchInterval=setInterval(()=>{
+if(data.match>0){
+data.match--;
+save();
+}
+},1000);
+
+}
+
+function resetMatch(){
+
+data.match=1200;
+save();
+
+}
+
+function renderPlayers(){
+
+let pa=document.getElementById("playersA");
+let pb=document.getElementById("playersB");
+
+pa.innerHTML="";
+pb.innerHTML="";
+
+data.playersA.forEach((p,i)=>{
+let d=document.createElement("div");
+d.className="player"+(p?" out":"");
+d.onclick=()=>{data.playersA[i]=!p;save();}
+pa.appendChild(d);
+});
+
+data.playersB.forEach((p,i)=>{
+let d=document.createElement("div");
+d.className="player"+(p?" out":"");
+d.onclick=()=>{data.playersB[i]=!p;save();}
+pb.appendChild(d);
+});
+
+}
+
+update();
 
 </script>
 
