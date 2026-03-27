@@ -8,12 +8,12 @@
 body{
 font-family:Arial;
 margin:0;
-background:#f5f5f5;
+background:#f4f4f4;
 text-align:center;
 }
 
 header{
-background:#b30000;
+background:#8B0000;
 color:white;
 padding:20px;
 }
@@ -22,15 +22,14 @@ padding:20px;
 background:black;
 color:white;
 padding:20px;
-font-size:25px;
 }
 
 .score{
 display:flex;
 justify-content:center;
-gap:40px;
-font-size:35px;
-margin:10px;
+gap:80px;
+font-size:40px;
+margin-top:10px;
 }
 
 section{
@@ -41,10 +40,11 @@ border-radius:10px;
 }
 
 button{
-background:red;
+background:#b30000;
 color:white;
-padding:10px 20px;
 border:none;
+padding:10px 15px;
+margin:5px;
 border-radius:5px;
 cursor:pointer;
 }
@@ -52,7 +52,6 @@ cursor:pointer;
 input{
 padding:10px;
 margin:5px;
-width:200px;
 }
 
 #adminPanel{
@@ -62,24 +61,25 @@ padding:20px;
 margin:20px;
 }
 
+.adminScore{
+font-size:25px;
+margin:10px;
+}
+
 </style>
 </head>
-
 
 <body>
 
 <header>
-
 <h1>Vaddivada Kabaddi League</h1>
-
 </header>
-
 
 <!-- LIVE SCORE -->
 
 <div class="scoreboard">
 
-<h2>Live Match</h2>
+<h2>Live Match Score</h2>
 
 <div class="score">
 
@@ -95,23 +95,16 @@ margin:20px;
 
 </div>
 
-<p>Bonus : <span id="bonus">0</span></p>
-
-<p>Draw Date : <span id="draw">Not Announced</span></p>
-
 </div>
-
 
 <!-- REGISTRATION TIMER -->
 
 <section>
 
 <h2>Registration Closing In</h2>
-
 <h1 id="timer"></h1>
 
 </section>
-
 
 <!-- TEAM REGISTRATION -->
 
@@ -127,7 +120,7 @@ margin:20px;
 
 <br><br>
 
-<button type="submit">Register Team</button>
+<button type="submit">Register</button>
 
 </form>
 
@@ -135,21 +128,17 @@ margin:20px;
 
 </section>
 
-
-
 <!-- MATCH SCHEDULE -->
 
 <section>
 
-<h2>Match Schedule</h2>
+<h2>Tournament Match Schedule</h2>
 
 <p>Schedule will appear after registration closes</p>
 
 <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Knockout_Tournament_Bracket.svg/800px-Knockout_Tournament_Bracket.svg.png" width="100%">
 
 </section>
-
-
 
 <!-- LOCATION -->
 
@@ -164,13 +153,11 @@ width="100%" height="300">
 
 </section>
 
-
-
 <!-- YOUTUBE VIDEO -->
 
 <section>
 
-<h2>Last Tournament Highlights</h2>
+<h2>Last Tournament Video</h2>
 
 <iframe width="100%" height="400"
 src="https://www.youtube.com/embed/ZyrD1GCoZzM"
@@ -179,13 +166,9 @@ allowfullscreen>
 
 </section>
 
-
-
-<!-- ADMIN BUTTON -->
+<!-- ADMIN LOGIN -->
 
 <button onclick="adminLogin()">Admin Login</button>
-
-
 
 <!-- ADMIN PANEL -->
 
@@ -196,23 +179,33 @@ allowfullscreen>
 <input id="teamAname" placeholder="Team A Name">
 <input id="teamBname" placeholder="Team B Name">
 
-<br>
-
-<input id="scoreAinput" placeholder="Score A">
-<input id="scoreBinput" placeholder="Score B">
-
-<br>
-
-<input id="bonusinput" placeholder="Bonus">
-<input id="drawinput" placeholder="Draw Date">
-
 <br><br>
 
-<button onclick="updateScore()">Update Score</button>
+<div class="adminScore">
+
+<h3>Team A Score</h3>
+
+<button onclick="changeScore('A',1)">+</button>
+
+<span id="adminScoreA">0</span>
+
+<button onclick="changeScore('A',-1)">-</button>
 
 </div>
 
+<div class="adminScore">
 
+<h3>Team B Score</h3>
+
+<button onclick="changeScore('B',1)">+</button>
+
+<span id="adminScoreB">0</span>
+
+<button onclick="changeScore('B',-1)">-</button>
+
+</div>
+
+</div>
 
 <script>
 
@@ -220,37 +213,34 @@ allowfullscreen>
 
 var deadline = new Date("Jun 30, 2026 23:59:59").getTime();
 
-var x = setInterval(function(){
+setInterval(function(){
 
 var now = new Date().getTime();
 
 var t = deadline - now;
 
-var days = Math.floor(t / (1000*60*60*24));
-var hours = Math.floor((t%(1000*60*60*24))/(1000*60*60));
-var minutes = Math.floor((t%(1000*60*60))/(1000*60));
-var seconds = Math.floor((t%(1000*60))/1000);
+var d=Math.floor(t/(1000*60*60*24));
+var h=Math.floor((t%(1000*60*60*24))/(1000*60*60));
+var m=Math.floor((t%(1000*60*60))/(1000*60));
+var s=Math.floor((t%(1000*60))/1000);
 
 document.getElementById("timer").innerHTML =
-days+"d "+hours+"h "+minutes+"m "+seconds+"s";
+d+"d "+h+"h "+m+"m "+s+"s";
 
 },1000);
 
 
-
-/* REGISTRATION */
+/* TEAM REGISTRATION */
 
 document.getElementById("form").addEventListener("submit",function(e){
 
 e.preventDefault();
 
 var team=document.getElementById("team").value;
-
 var captain=document.getElementById("captain").value;
-
 var phone=document.getElementById("phone").value;
 
-var teams=JSON.parse(localStorage.getItem("teams")) || [];
+var teams=JSON.parse(localStorage.getItem("teams"))||[];
 
 teams.push({team,captain,phone});
 
@@ -261,7 +251,6 @@ document.getElementById("msg").innerHTML="Team Registered Successfully";
 this.reset();
 
 });
-
 
 
 /* ADMIN LOGIN */
@@ -283,45 +272,48 @@ alert("Wrong Password");
 }
 
 
+/* SCORE CONTROL */
 
-/* UPDATE SCORE */
+var scoreA=parseInt(localStorage.getItem("scoreA"))||0;
+var scoreB=parseInt(localStorage.getItem("scoreB"))||0;
 
-function updateScore(){
+function changeScore(team,value){
 
-localStorage.setItem("teamA",document.getElementById("teamAname").value);
-localStorage.setItem("teamB",document.getElementById("teamBname").value);
+if(team=="A"){
+scoreA+=value
+if(scoreA<0)scoreA=0
+localStorage.setItem("scoreA",scoreA)
+}
 
-localStorage.setItem("scoreA",document.getElementById("scoreAinput").value);
-localStorage.setItem("scoreB",document.getElementById("scoreBinput").value);
+if(team=="B"){
+scoreB+=value
+if(scoreB<0)scoreB=0
+localStorage.setItem("scoreB",scoreB)
+}
 
-localStorage.setItem("bonus",document.getElementById("bonusinput").value);
-localStorage.setItem("draw",document.getElementById("drawinput").value);
-
-alert("Score Updated");
-
-location.reload();
+updateDisplay()
 
 }
 
 
+/* LOAD DATA */
 
-/* LOAD SCORE */
+function updateDisplay(){
 
-window.onload=function(){
+document.getElementById("scoreA").innerText=scoreA
+document.getElementById("scoreB").innerText=scoreB
 
-document.getElementById("teamA").innerText=localStorage.getItem("teamA")||"Team A";
-document.getElementById("teamB").innerText=localStorage.getItem("teamB")||"Team B";
+document.getElementById("adminScoreA").innerText=scoreA
+document.getElementById("adminScoreB").innerText=scoreB
 
-document.getElementById("scoreA").innerText=localStorage.getItem("scoreA")||0;
-document.getElementById("scoreB").innerText=localStorage.getItem("scoreB")||0;
-
-document.getElementById("bonus").innerText=localStorage.getItem("bonus")||0;
-document.getElementById("draw").innerText=localStorage.getItem("draw")||"Not Announced";
+document.getElementById("teamA").innerText=localStorage.getItem("teamA")||"Team A"
+document.getElementById("teamB").innerText=localStorage.getItem("teamB")||"Team B"
 
 }
+
+updateDisplay()
 
 </script>
-
 
 </body>
 </html>
